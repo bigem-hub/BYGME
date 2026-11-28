@@ -1,0 +1,585 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BYGME — A Browser of Our Own · Search Beyond Limits</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    :root {
+      --bg: #0e1014;
+      --surface: #12151b;
+      --surface-elevated: #171b22;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --success: #22c55e;
+      --violet: #8b5cf6;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(59, 130, 246, 0.16), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(14, 16, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 17px;
+      text-decoration: none;
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .nav-links a { text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14.5px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-ghost:hover { background: #1e232c; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 42px;
+      text-align: center;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin: 0 0 16px;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 30px;
+      font-size: 17.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .meta-note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: #6b7280;
+    }
+
+    /* Interactive Feature Slideshow Window (matches BYGME Modern Installer) */
+    .showcase-wrap {
+      margin: 34px auto 76px;
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+    .showcase-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: #0b0d11;
+    }
+    .showcase-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .showcase-bar-left img {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      object-fit: contain;
+    }
+    .traffic-dots { display: flex; gap: 7px; }
+    .traffic-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: 410px;
+    }
+    @media (max-width: 860px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+    }
+    .slide-pane {
+      padding: 34px 32px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+      transition: background 0.35s ease;
+    }
+    .slide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .slide-title {
+      font-size: 27px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+    }
+    .slide-desc {
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0 0 22px;
+    }
+    .highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .highlight-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+    }
+    .slide-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 22px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot-btn {
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+    .arrow-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    /* Right Download Summary Card inside Showcase */
+    .install-pane {
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+    .spec-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 18px 0;
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text);
+    }
+    .spec-row span:first-child { color: var(--muted); }
+
+    /* Sections */
+    .section { padding: 48px 0; }
+    .section-head {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .section-head h2 {
+      font-size: 30px;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 44px;
+      margin-top: 40px;
+      color: #6b7280;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="./logo.png" alt="BYGME Logo" />
+        <span>BYGME</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#safety">Safety Policy</a>
+        <a href="#downloads">Download</a>
+        <a class="btn-primary" style="padding: 8px 15px; font-size: 13px;" href="https://github.com/bigem-hub/BYGME/releases/latest/download/BYGME-Modern-Setup-1.0.0.exe" download>
+          Download Setup
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-pill">
+        <img src="./logo.png" width="16" height="16" style="border-radius:4px;" alt="" />
+        BYGME Browser v1.0.0 · Windows, Android &amp; iOS
+      </div>
+      <h1>A Browser of Our Own.<br />Search beyond limits.</h1>
+      <p>
+        Minimal, distraction-free Chromium browsing paired with the independent
+        <strong>BYGME Search</strong> engine, built-in ad &amp; tracker shield, encrypted DNS-over-HTTPS,
+        VPN/Tor tunneling, and a strict zero-telemetry Safety Policy.
+      </p>
+      <div class="cta-row" id="downloads">
+        <a class="btn-primary" href="https://github.com/bigem-hub/BYGME/releases/latest/download/BYGME-Modern-Setup-1.0.0.exe" download>
+          Download BYGME Modern Setup (.exe)
+        </a>
+        <a class="btn-ghost" href="#features">Explore Key Features</a>
+      </div>
+      <div class="meta-note">Windows 10 / 11 (x64) · Includes Modern GUI Installer · Free &amp; Independent</div>
+    </section>
+
+    <!-- Interactive Feature Slideshow Matching the Modern Installer -->
+    <section class="showcase-wrap" id="features">
+      <div class="showcase-bar">
+        <div class="showcase-bar-left">
+          <img src="./logo.png" alt="BYGME" />
+          <span>BYGME Browser &amp; Installer Preview</span>
+        </div>
+        <div class="traffic-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="showcase-grid">
+        <div class="slide-pane" id="slidePane">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+              <img src="./logo.png" width="34" height="34" style="border-radius:9px;object-fit:contain;" alt="BYGME" />
+              <span class="slide-badge" id="slideBadge">CHROMIUM ENGINE</span>
+            </div>
+            <h2 class="slide-title" id="slideTitle">A Browser of Our Own</h2>
+            <p class="slide-desc" id="slideDesc"></p>
+            <div class="highlights" id="slideHighlights"></div>
+          </div>
+
+          <div class="slide-controls">
+            <div class="dots" id="slideDots"></div>
+            <div style="display:flex;gap:8px;">
+              <button class="arrow-btn" id="prevSlide" aria-label="Previous slide">&#8592;</button>
+              <button class="arrow-btn" id="nextSlide" aria-label="Next slide">&#8594;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="install-pane">
+          <div>
+            <div style="font-size:18px;font-weight:600;margin-bottom:4px;">Install BYGME</div>
+            <div style="font-size:13px;color:var(--muted);">
+              Modern GUI installer with instant setup, shortcuts, and automatic search indexing.
+            </div>
+
+            <div class="spec-box">
+              <div class="spec-row"><span>Package</span><strong>BYGME-Modern-Setup-1.0.0.exe</strong></div>
+              <div class="spec-row"><span>Engine</span><strong>Chromium 130 / Electron 33</strong></div>
+              <div class="spec-row"><span>Ad Blocker</span><strong>EasyList + EasyPrivacy</strong></div>
+              <div class="spec-row"><span>ISP Privacy</span><strong>DoH + WebRTC Guard + VPN/Tor</strong></div>
+              <div class="spec-row"><span>Search Engine</span><strong>BYGME BM25 + Auto-Crawler</strong></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a class="btn-primary" style="justify-content:center;" href="https://github.com/bigem-hub/BYGME/releases/latest/download/BYGME-Modern-Setup-1.0.0.exe" download>
+              Download Windows Installer
+            </a>
+            <div style="text-align:center;font-size:12px;color:#6b7280;">
+              Android (Kotlin) &amp; iOS (SwiftUI) builds included in workspace
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety Policy Section -->
+    <section class="section" id="safety">
+      <div class="section-head">
+        <h2>BYGME Safety &amp; Privacy Policy</h2>
+        <p>Built from the ground up to protect you from ads, trackers, ISP snooping, and data harvesting.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Zero Telemetry &amp; No Data Selling</h3>
+          <p>BYGME never tracks, logs, or sells your browsing history, searches, or personal information.</p>
+        </div>
+        <div class="card">
+          <h3>Every-Site Ad &amp; Tracker Shield</h3>
+          <p>Native EasyList and EasyPrivacy filtering blocks ads, trackers, and cosmetic clutter across all websites.</p>
+        </div>
+        <div class="card">
+          <h3>ISP Privacy: DoH + VPN / Tor Tunnel</h3>
+          <p>Cloudflare &amp; Quad9 DNS-over-HTTPS hide DNS queries from your ISP, paired with WebRTC IP leak protection and Tor/VPN proxy tunneling.</p>
+        </div>
+        <div class="card">
+          <h3>OS-Encrypted Password Vault</h3>
+          <p>Credentials and sync tokens are encrypted on disk using Windows DPAPI (<code>safeStorage</code>) — zero plaintext secrets.</p>
+        </div>
+        <div class="card">
+          <h3>Ephemeral Private Tabs</h3>
+          <p>Isolated in-memory browsing sessions wipe cookies, cache, and history the moment you close the tab.</p>
+        </div>
+        <div class="card">
+          <h3>Independent Auto-Crawling Search</h3>
+          <p>Pre-seeded web index + background auto-crawler + browse-time indexing powered by transparent BM25 ranking.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <img src="./logo.png" width="18" height="18" style="border-radius:4px;" alt="" />
+        <span>BYGME — A Browser of Our Own · Search beyond limits.</span>
+      </div>
+      <div>Windows · Android · iOS · FastAPI Search Backend</div>
+    </footer>
+  </main>
+
+  <script>
+    const SLIDES = [
+      {
+        badge: 'CHROMIUM ENGINE',
+        title: 'A Browser of Our Own',
+        description:
+          'Minimal, distraction-free Chromium browsing with clean tabs, always-ready New Tab on startup, keyboard shortcuts, and automatic session restore.',
+        highlights: [
+          'Hardware-accelerated WebContentsView tabs',
+          'Find in page, zoom & downloads manager',
+          'Light & Dark adaptive workspace'
+        ],
+        accent: '#3b82f6'
+      },
+      {
+        badge: 'INDEPENDENT SEARCH',
+        title: 'BYGME Search — Beyond Limits',
+        description:
+          'Powered by an independent web crawler, persistent inverted index, and multi-field BM25 ranker — pre-seeded with real websites and continuous auto-crawling.',
+        highlights: [
+          'Pre-seeded web index + polite background auto-crawler',
+          'BM25 + freshness + link authority ranking',
+          'Automatic browse-time page indexing'
+        ],
+        accent: '#60a5fa'
+      },
+      {
+        badge: 'VPN & SAFETY POLICY',
+        title: 'Built to Respect Your Data',
+        description:
+          'Brave-class EasyList ad blocking on every site, encrypted DNS-over-HTTPS, WebRTC leak guard, Tor/VPN tunneling, and an OS-encrypted DPAPI password vault.',
+        highlights: [
+          'Every-site ad & tracker blocking via BYGME Shield',
+          'Encrypted DoH + VPN / Tor tunnel + WebRTC IP guard',
+          'Zero telemetry & Windows DPAPI password encryption'
+        ],
+        accent: '#8b5cf6'
+      },
+      {
+        badge: 'CROSS-PLATFORM ECOSYSTEM',
+        title: 'Windows, Android & iOS',
+        description:
+          'One unified design language across desktop and mobile, with optional encrypted BYGME Account synchronization for bookmarks, tabs, and settings.',
+        highlights: [
+          'Native Kotlin + Jetpack Compose on Android',
+          'Native SwiftUI + WKWebView on iOS',
+          'Opt-in history & bookmark sync'
+        ],
+        accent: '#22c55e'
+      }
+    ];
+
+    let idx = 0;
+    const pane = document.getElementById('slidePane');
+    const badge = document.getElementById('slideBadge');
+    const title = document.getElementById('slideTitle');
+    const desc = document.getElementById('slideDesc');
+    const highlights = document.getElementById('slideHighlights');
+    const dots = document.getElementById('slideDots');
+
+    function renderSlide() {
+      const s = SLIDES[idx];
+      pane.style.background = `radial-gradient(circle at top left, ${s.accent}24, transparent 60%), #12151b`;
+      badge.textContent = s.badge;
+      badge.style.color = s.accent;
+      badge.style.background = `${s.accent}22`;
+      title.textContent = s.title;
+      desc.textContent = s.description;
+      highlights.innerHTML = s.highlights
+        .map(
+          (item) =>
+            `<div class="highlight-item"><span style="color:${s.accent};font-weight:700;">&#10003;</span><span>${item}</span></div>`
+        )
+        .join('');
+      dots.innerHTML = SLIDES.map(
+        (_, i) =>
+          `<button class="dot-btn" aria-label="Slide ${i + 1}" style="width:${i === idx ? 22 : 7}px;background:${i === idx ? s.accent : 'rgba(255,255,255,0.2)'};" onclick="goSlide(${i})"></button>`
+      ).join('');
+    }
+
+    window.goSlide = (i) => {
+      idx = i;
+      renderSlide();
+    };
+    document.getElementById('prevSlide').onclick = () => {
+      idx = (idx - 1 + SLIDES.length) % SLIDES.length;
+      renderSlide();
+    };
+    document.getElementById('nextSlide').onclick = () => {
+      idx = (idx + 1) % SLIDES.length;
+      renderSlide();
+    };
+
+    renderSlide();
+    setInterval(() => {
+      idx = (idx + 1) % SLIDES.length;
+      renderSlide();
+    }, 5000);
+  </script>
+</body>
+</html>
+
